@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Crumb Theory</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Serif+Display:ital@1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --brown: #3A231B;
+      --brown-mid: #5c3828;
+      --brown-light: #8b5e4a;
+      --cream: #F5EEE6;
+      --cream-dark: #ede4d8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--cream);
+      color: var(--brown);
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      background: var(--brown);
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      color: var(--cream);
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 1.75rem;
+    }
+
+    nav ul a {
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity 0.2s;
+    }
+
+    nav ul a:hover { opacity: 1; }
+
+    /* HERO */
+    .hero {
+      position: relative;
+      height: 92vh;
+      min-height: 520px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 30%;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(30,14,8,0.92) 0%, rgba(30,14,8,0.3) 55%, transparent 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      padding: 3rem 2rem 4rem;
+      max-width: 680px;
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      border: 1px solid rgba(245,238,230,0.35);
+      color: var(--cream);
+      opacity: 0.8;
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0.35rem 1rem;
+      border-radius: 2rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      color: var(--cream);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 .the { font-size: clamp(1.6rem, 4vw, 2.4rem); display: block; }
+    .hero h1 .crumb {
+      font-family: 'Playfair Display', serif;
+      font-style: normal;
+      font-size: clamp(3.5rem, 10vw, 6rem);
+      display: block;
+      line-height: 0.95;
+    }
+    .hero h1 .theory { font-size: clamp(2rem, 5vw, 3.2rem); display: block; }
+
+    .hero p {
+      color: var(--cream);
+      opacity: 0.7;
+      font-size: clamp(0.9rem, 2vw, 1rem);
+      line-height: 1.75;
+      margin-bottom: 2rem;
+      max-width: 380px;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.8rem 2rem;
+      border-radius: 2rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.07em;
+      text-decoration: none;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-cream { background: var(--cream); color: var(--brown); }
+    .btn-cream:hover { background: #fff; }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--cream);
+      border: 1.5px solid rgba(245,238,230,0.45);
+    }
+    .btn-ghost:hover { border-color: var(--cream); }
+
+    /* PHOTO STRIP */
+    .photo-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      height: 320px;
+    }
+
+    .strip-img {
+      overflow: hidden;
+      position: relative;
+    }
+
+    .strip-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+      filter: brightness(0.9) saturate(1.1);
+    }
+
+    .strip-img:hover img { transform: scale(1.04); }
+
+    .strip-label {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      background: rgba(30,14,8,0.65);
+      color: var(--cream);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 2rem;
+      backdrop-filter: blur(4px);
+    }
+
+    /* SECTIONS */
+    .section { padding: 5rem 1.5rem; }
+    .section-inner { max-width: 1000px; margin: 0 auto; }
+
+    .section-head { text-align: center; margin-bottom: 3rem; }
+
+    .section-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--brown-light);
+      margin-bottom: 0.6rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      color: var(--brown);
+      line-height: 1.15;
+    }
+
+    .rule {
+      width: 2.5rem;
+      height: 1.5px;
+      background: var(--brown-light);
+      opacity: 0.35;
+      margin: 1rem auto 0;
+    }
+
+    /* MENU */
+    .menu-bg { background: #fff; }
+
+    .category-title {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      color: var(--brown-mid);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid rgba(58,35,27,0.12);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .menu-card {
+      background: var(--cream);
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(58,35,27,0.07);
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .menu-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 32px rgba(58,35,27,0.1);
+    }
+
+    .card-photo {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.95) saturate(1.05);
+    }
+
+    .card-photo-placeholder {
+      width: 100%;
+      aspect-ratio: 4/3;
+      background: var(--cream-dark);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: var(--brown-light);
+    }
+
+    .card-photo-placeholder svg {
+      opacity: 0.4;
+    }
+
+    .card-photo-placeholder span {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.5;
+    }
+
+    .card-body { padding: 1.1rem 1.25rem 1.25rem; }
+
+    .card-body h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--brown);
+      margin-bottom: 0.4rem;
+    }
+
+    .card-body p {
+      font-size: 0.83rem;
+      color: var(--brown-light);
+      line-height: 1.65;
+    }
+
+    /* ORDER */
+    .order-bg { background: var(--brown); }
+
+    .order-bg .section-tag { color: rgba(245,238,230,0.5); }
+    .order-bg .section-title { color: var(--cream); }
+    .order-bg .rule { background: var(--cream); }
+
+    .order-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+      margin-top: 3rem;
+    }
+
+    .order-photo-stack { position: relative; }
+
+    .order-photo-main {
+      width: 100%;
+      border-radius: 1rem;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.88) saturate(1.1);
+    }
+
+    .order-photo-inset {
+      position: absolute;
+      bottom: -1.5rem;
+      right: -1.5rem;
+      width: 55%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 0.75rem;
+      border: 4px solid var(--brown);
+      filter: brightness(0.9) saturate(1.1);
+    }
+
+    form { display: flex; flex-direction: column; gap: 1rem; }
+
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+
+    .field label {
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245,238,230,0.5);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      background: rgba(245,238,230,0.07);
+      border: 1px solid rgba(245,238,230,0.18);
+      border-radius: 0.6rem;
+      padding: 0.75rem 1rem;
+      color: var(--cream);
+      font-size: 0.875rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+      -webkit-appearance: none;
+    }
+
+    .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23F5EEE6' stroke-opacity='.5' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+
+    .field select option { background: var(--brown); }
+
+    .field input::placeholder,
+    .field textarea::placeholder { color: rgba(245,238,230,0.28); }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus { border-color: rgba(245,238,230,0.45); }
+
+    .field textarea { resize: vertical; min-height: 90px; }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+
+    .submit-btn {
+      background: var(--cream);
+      color: var(--brown);
+      padding: 0.9rem;
+      border-radius: 2rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-top: 0.25rem;
+    }
+
+    .submit-btn:hover { background: #fff; }
+
+    .success {
+      display: none;
+      background: rgba(245,238,230,0.1);
+      border: 1px solid rgba(245,238,230,0.2);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--cream);
+      line-height: 1.7;
+    }
+
+    .success strong { display: block; font-size: 1.05rem; margin-bottom: 0.4rem; }
+
+    .form-note {
+      font-size: 0.75rem;
+      color: rgba(245,238,230,0.35);
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 0.5rem;
+    }
+
+    /* PRICING */
+    .pricing-bg { background: var(--cream); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      margin-top: 2.5rem;
+    }
+
+    .pricing-card {
+      background: #fff;
+      border-radius: 1rem;
+      border: 1px solid rgba(58,35,27,0.08);
+      overflow: hidden;
+    }
+
+    .pricing-card-head {
+      background: var(--brown);
+      padding: 1rem 1.25rem 0.9rem;
+    }
+
+    .pricing-card-head h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      color: var(--cream);
+      margin-bottom: 0.2rem;
+    }
+
+    .pricing-card-head p {
+      font-size: 0.75rem;
+      color: rgba(245,238,230,0.55);
+      letter-spacing: 0.04em;
+    }
+
+    .pricing-rows { padding: 0.5rem 0; }
+
+    .pricing-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 1.25rem;
+      border-bottom: 1px solid rgba(58,35,27,0.06);
+      font-size: 0.875rem;
+    }
+
+    .pricing-row:last-child { border-bottom: none; }
+
+    .pricing-row .qty { color: var(--brown-mid); font-weight: 500; }
+    .pricing-row .price { color: var(--brown); font-weight: 600; }
+
+    .pricing-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      background: rgba(58,35,27,0.05);
+      border: 1px solid rgba(58,35,27,0.1);
+      border-radius: 0.75rem;
+      padding: 1rem 1.25rem;
+      margin-top: 2rem;
+      font-size: 0.83rem;
+      color: var(--brown-mid);
+      line-height: 1.6;
+    }
+
+    .pricing-notice svg { flex-shrink: 0; margin-top: 1px; opacity: 0.6; }
+
+    /* FOOTER */
+    footer {
+      background: #2b1912;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: rgba(245,238,230,0.35);
+      font-size: 0.8rem;
+    }
+
+    footer strong { color: rgba(245,238,230,0.65); font-weight: 500; }
+
+    /* RESPONSIVE */
+    @media (max-width: 720px) {
+      .photo-strip { grid-template-columns: 1fr; height: auto; }
+      .strip-img { height: 240px; }
+      .order-grid { grid-template-columns: 1fr; }
+      .order-photo-stack { display: none; }
+      .two-col { grid-template-columns: 1fr; }
+      nav ul { gap: 1rem; }
+      nav ul a { font-size: 0.75rem; }
+    }
+
+    @media (min-width: 721px) and (max-width: 900px) {
+      .order-photo-inset { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="nav-logo">The Crumb Theory</a>
+  <ul>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#order">Order</a></li>
+  </ul>
+</nav>
+
+<!-- HERO — uses your cookie box photo -->
+<section class="hero">
+  <img class="hero-img" src="images/cookie-box.jpg" alt="A box of The Crumb Theory cookies" />
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Home Bakery &middot; Made to Order</div>
+    <h1>
+      <span class="the">The</span>
+      <span class="crumb">Crumb</span>
+      <span class="theory">Theory</span>
+    </h1>
+    <p>Cookies and brownies baked fresh — with way too much chocolate and absolutely no regrets.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn btn-cream">See the menu</a>
+      <a href="#order" class="btn btn-ghost">Place an order</a>
+    </div>
+  </div>
+</section>
+
+<!-- PHOTO STRIP -->
+<div class="photo-strip">
+  <div class="strip-img">
+    <img src="images/double-choc-cookies.jpg" alt="Double chocolate cookies" />
+    <span class="strip-label">Cookies</span>
+  </div>
+  <div class="strip-img">
+    <img src="images/nutella-brownies.jpg" alt="Nutella brownies" />
+    <span class="strip-label">Brownies</span>
+  </div>
+  <div class="strip-img">
+    <img src="images/cookie-box.jpg" alt="Cookie box" />
+    <span class="strip-label">Boxes</span>
+  </div>
+</div>
+
+<!-- MENU -->
+<section id="menu" class="section menu-bg">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="section-tag">What we bake</p>
+      <h2 class="section-title">The Menu</h2>
+      <div class="rule"></div>
+    </div>
+
+    <p class="category-title">Cookies</p>
+    <div class="menu-grid">
+
+      <div class="menu-card">
+        <div class="card-photo-placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photo coming soon</span>
+        </div>
+        <div class="card-body">
+          <h3>The OG Chip</h3>
+          <p>A thick, golden cookie loaded with melty chocolate chunks, crispy edges, gooey centre, and pure classic comfort.</p>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <img class="card-photo" src="images/double-choc-cookies.jpg" alt="Double Trouble cookies" />
+        <div class="card-body">
+          <h3>Double Trouble</h3>
+          <p>A rich double-chocolate cookie packed with chocolate chips for an intense, fudgy bite in every mouthful.</p>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="card-photo-placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photo coming soon</span>
+        </div>
+        <div class="card-body">
+          <h3>Brownie Baddie</h3>
+          <p>A crackly-top brownie cookie with a soft, fudgy middle that tastes just like the best corner piece of a brownie.</p>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="card-photo-placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photo coming soon</span>
+        </div>
+        <div class="card-body">
+          <h3>Hazelnut Hottie</h3>
+          <p>A warm chocolate cookie stuffed with a molten Nutella centre — break it open for a gooey hazelnut surprise.</p>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="card-photo-placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photo coming soon</span>
+        </div>
+        <div class="card-body">
+          <h3>KitKat Krunch</h3>
+          <p>A gooey chocolate chip cookie topped with milk chocolate drizzle and a crunchy KitKat bar.</p>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="card-photo-placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photo coming soon</span>
+        </div>
+        <div class="card-body">
+          <h3>Biscoff Burst</h3>
+          <p>A soft, gooey cookie stuffed with a rich, molten Lotus Biscoff center.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="category-title">Brownies</p>
+    <div class="menu-grid">
+
+      <div class="menu-card">
+        <div class="card-photo-placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photo coming soon</span>
+        </div>
+        <div class="card-body">
+          <h3>The OG Brownie</h3>
+          <p>A rich, fudgy classic brownie loaded with chocolate chips.</p>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <img class="card-photo" src="images/nutella-brownies.jpg" alt="Nutella Nights brownie" />
+        <div class="card-body">
+          <h3>Nutella Nights</h3>
+          <p>Fudgy brownie topped with a smooth swirl of creamy Nutella and crushed hazelnuts.</p>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="card-photo-placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photo coming soon</span>
+        </div>
+        <div class="card-body">
+          <h3>Brookie Break</h3>
+          <p>The best of both worlds: a gooey brownie layered with a chocolate chip cookie.</p>
+        </div>
+      </div>
+
+      <div class="menu-card">
+        <div class="card-photo-placeholder">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Photo coming soon</span>
+        </div>
+        <div class="card-body">
+          <h3>Biscoff Bliss</h3>
+          <p>Decadent brownie finished with a creamy Lotus Biscoff topping.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section pricing-bg">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="section-tag">Mix &amp; match as you like</p>
+      <h2 class="section-title">Box Pricing</h2>
+      <div class="rule"></div>
+    </div>
+
+    <div class="pricing-grid">
+
+      <div class="pricing-card">
+        <div class="pricing-card-head">
+          <h3>Cookie Boxes</h3>
+          <p>Any flavour combination</p>
+        </div>
+        <div class="pricing-rows">
+          <div class="pricing-row"><span class="qty">Box of 2</span><span class="price">₹299</span></div>
+          <div class="pricing-row"><span class="qty">Box of 4</span><span class="price">₹549</span></div>
+          <div class="pricing-row"><span class="qty">Box of 6</span><span class="price">₹799</span></div>
+          <div class="pricing-row"><span class="qty">Box of 8</span><span class="price">₹1,049</span></div>
+        </div>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-card-head">
+          <h3>Brownie Boxes</h3>
+          <p>Any flavour combination</p>
+        </div>
+        <div class="pricing-rows">
+          <div class="pricing-row"><span class="qty">Box of 2</span><span class="price">₹279</span></div>
+          <div class="pricing-row"><span class="qty">Box of 4</span><span class="price">₹519</span></div>
+          <div class="pricing-row"><span class="qty">Box of 6</span><span class="price">₹759</span></div>
+        </div>
+      </div>
+
+      <div class="pricing-card">
+        <div class="pricing-card-head">
+          <h3>Tins</h3>
+          <p>Freshly baked, ready to scoop</p>
+        </div>
+        <div class="pricing-rows">
+          <div class="pricing-row"><span class="qty">Aluminium tin · 150g</span><span class="price">₹249</span></div>
+          <div class="pricing-row"><span class="qty">Scoopable tin · 250g</span><span class="price">₹449</span></div>
+          <div class="pricing-row"><span class="qty">Scoopable tin · 500g</span><span class="price">₹749</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="pricing-notice">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+      <span>All orders are <strong>made fresh to order</strong> — we require a minimum of <strong>2 days' advance notice</strong>. Minimum order is <strong>2 pieces</strong>. You can mix and match flavours across cookies and brownies within the same box.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER -->
+<section id="order" class="section order-bg">
+  <div class="section-inner">
+    <div class="section-head">
+      <p class="section-tag">Place an order</p>
+      <h2 class="section-title">Order Now</h2>
+      <div class="rule"></div>
+    </div>
+
+    <div class="order-grid">
+      <div class="order-photo-stack">
+        <img class="order-photo-main" src="images/nutella-brownies.jpg" alt="Nutella brownies" />
+        <img class="order-photo-inset" src="images/double-choc-cookies.jpg" alt="Double chocolate cookies" />
+      </div>
+
+      <div>
+        <form id="orderForm">
+          <div class="two-col">
+            <div class="field">
+              <label>Your name</label>
+              <input type="text" name="name" placeholder="Priya Sharma" required />
+            </div>
+            <div class="field">
+              <label>WhatsApp number</label>
+              <input type="tel" name="phone" placeholder="+91 98765 43210" required />
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="field">
+              <label>What would you like?</label>
+              <select name="item" required>
+                <option value="" disabled selected>Cookies / Brownies / Tin</option>
+                <optgroup label="Cookie Boxes">
+                  <option>Cookie Box of 2 – ₹299</option>
+                  <option>Cookie Box of 4 – ₹549</option>
+                  <option>Cookie Box of 6 – ₹799</option>
+                  <option>Cookie Box of 8 – ₹1,049</option>
+                </optgroup>
+                <optgroup label="Brownie Boxes">
+                  <option>Brownie Box of 2 – ₹279</option>
+                  <option>Brownie Box of 4 – ₹519</option>
+                  <option>Brownie Box of 6 – ₹759</option>
+                </optgroup>
+                <optgroup label="Tins">
+                  <option>Aluminium Tin 150g – ₹249</option>
+                  <option>Scoopable Tin 250g – ₹449</option>
+                  <option>Scoopable Tin 500g – ₹749</option>
+                </optgroup>
+                <option>Mix — cookies + brownies</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Delivery date needed</label>
+              <input type="date" name="date" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>Flavours &amp; any notes</label>
+            <textarea name="details" placeholder="e.g. 3x Double Trouble + 1x Biscoff Burst. Delivering to Bandra. Nut allergy."></textarea>
+          </div>
+          <button type="submit" class="submit-btn">Send my order &rarr;</button>
+          <p class="form-note">Orders need at least 2 days' notice &middot; Minimum 2 pieces &middot; We'll confirm shortly.</p>
+        </form>
+
+        <div class="success" id="successMsg">
+          <strong>Order received!</strong>
+          We'll reach out to you shortly to confirm everything. Thanks for ordering from The Crumb Theory.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>The Crumb Theory</strong> &mdash; Made with love, baked to order.
+</footer>
+
+<script>
+  const dateInput = document.querySelector('input[name="date"]');
+  const minDate = new Date();
+  minDate.setDate(minDate.getDate() + 2);
+  dateInput.min = minDate.toISOString().split('T')[0];
+
+  document.getElementById('orderForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    this.style.display = 'none';
+    document.getElementById('successMsg').style.display = 'block';
+  });
+</script>
+
+</body>
+</html>
